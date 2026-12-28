@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isDevtoolsShortcut } from '../src/runtime/shared/shortcut'
+import { isDevtoolsShortcut, isLetterShortcut } from '../src/runtime/shared/shortcut'
 
 function createEvent(overrides: Partial<Parameters<typeof isDevtoolsShortcut>[0]> = {}) {
   return {
@@ -43,5 +43,27 @@ describe('isDevtoolsShortcut', () => {
   it('ignores Ctrl and Meta combinations', () => {
     expect(isDevtoolsShortcut(createEvent({ ctrlKey: true }))).toBe(false)
     expect(isDevtoolsShortcut(createEvent({ metaKey: true }))).toBe(false)
+  })
+})
+
+describe('isLetterShortcut', () => {
+  it('matches Ctrl or Meta with the letter', () => {
+    expect(isLetterShortcut({ ctrlKey: true, key: 'k', keyCode: 75 }, 'k')).toBe(true)
+    expect(isLetterShortcut({ metaKey: true, key: 'k', keyCode: 75 }, 'k')).toBe(true)
+    expect(isLetterShortcut({ key: 'k', keyCode: 75 }, 'k')).toBe(false)
+  })
+
+  it('matches via keyCode on non-Latin layouts', () => {
+    expect(isLetterShortcut({ ctrlKey: true, key: 'л', keyCode: 75 }, 'k')).toBe(true)
+    expect(isLetterShortcut({ ctrlKey: true, key: 'ы', keyCode: 83 }, 's')).toBe(true)
+  })
+
+  it('ignores keys that do not type the letter, like physical KeyK on Dvorak', () => {
+    expect(isLetterShortcut({ ctrlKey: true, key: 't', keyCode: 84 }, 'k')).toBe(false)
+  })
+
+  it('does not take text typed with AltGr or other combinations with Shift', () => {
+    expect(isLetterShortcut({ ctrlKey: true, altKey: true, key: 'ķ', keyCode: 75 }, 'k')).toBe(false)
+    expect(isLetterShortcut({ ctrlKey: true, shiftKey: true, key: 'S', keyCode: 83 }, 's')).toBe(false)
   })
 })

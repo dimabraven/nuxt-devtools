@@ -8,6 +8,7 @@ import { useNuxtApp } from '#app/nuxt'
 import { getColorMode } from '~/composables/client'
 import { rpc } from '~/composables/rpc'
 import { useSessionState } from '~/composables/utils'
+import { isLetterShortcut } from '../../src/runtime/shared/shortcut'
 
 const colorMode = getColorMode()
 const nuxtApp = useNuxtApp()
@@ -56,7 +57,7 @@ watchEffect(async () => {
 
 // Save on Ctrl/Cmd + S
 useEventListener('keydown', (e) => {
-  if (e.key === 's' && (e.ctrlKey || e.metaKey)) {
+  if (isLetterShortcut(e, 's')) {
     saveCurrentItem()
     e.preventDefault()
   }

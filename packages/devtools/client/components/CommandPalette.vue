@@ -4,6 +4,7 @@ import { useEventListener } from '@vueuse/core'
 import Fuse from 'fuse.js'
 import { computed, ref, watch } from 'vue'
 import { useCommands } from '~/composables/state-commands'
+import { isLetterShortcut } from '../../src/runtime/shared/shortcut'
 
 const show = ref(false)
 const search = ref('')
@@ -61,7 +62,7 @@ async function enterItem(item: CommandItem) {
 }
 
 useEventListener('keydown', (e) => {
-  if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+  if (isLetterShortcut(e, 'k')) {
     e.preventDefault()
     overrideItems.value = undefined
     search.value = ''
